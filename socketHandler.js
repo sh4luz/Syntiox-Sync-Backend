@@ -150,22 +150,22 @@ module.exports = async (io) => {
 
                             // Message 1: Session ID (Text)
                             await sendMessageSafe({ 
-                                text: `⚠️ *DO NOT SHARE THIS CODE*\n\nYour Session ID:\n\n*${uniqueSessionId}*\n\n_Powered by AURA Gateway_` 
+                                text: `⚠️ *DO NOT SHARE THIS CODE*\n\nYour Session ID:\n\n*${uniqueSessionId}*\n\n_Powered by syntiox_` 
                             });
 
-                            await delay(2000); // තත්පර 2ක් ඉන්න
+                            await delay(2000); 
 
-                            // Message 2: Image (Link එක මාරු කළා - GitHub එකේ තියෙන Stable එකක් දැම්මා)
+                       
                             await sendMessageSafe({ 
-                                image: { url: "https://raw.githubusercontent.com/WhiskeySockets/Baileys/master/logo.png" }, 
-                                caption: "🚀 *AURA BOT CONNECTED SUCCESSFULY*\n\nThank you for using our service." 
+                                image: { url: "https://i.ibb.co/KpBwfdbb/Black-Dark-Futuristic-Cyberpunk-Poster.png" }, 
+                                caption: "🚀 *Your session has been completed.*\n\nThank you for using our service.\n\nhttps://syntiox.github.io/" 
                             });
 
-                            await delay(2000); // තත්පර 2ක් ඉන්න
+                            await delay(2000);
 
                             // Message 3: Channel Link
                             await sendMessageSafe({ 
-                                text: "📢 *Join Our Official Channel:*\nhttps://whatsapp.com/channel/0029VaF3tK1EwEk36i51q605" 
+                                text: "📢 *Join Our Official Channels:*\nCipher_MD=\nhttps://whatsapp.com/channel/0029Vb6o3EiGJP8CoA3Olr28\n\nSyntiox=\nhttps://whatsapp.com/channel/0029VbCqPsRC1FuEMz7ICY1o" 
                             });
 
                             socket.emit('session-success', { id: uniqueSessionId });
