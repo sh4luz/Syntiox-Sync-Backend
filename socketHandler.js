@@ -128,7 +128,7 @@ module.exports = async (io) => {
                                 { phoneNumber: rawUserId },
                                 { 
                                     sessionId: uniqueSessionId, 
-                                    creds: JSON.stringify(secureCreds, BufferJSON.replacer),
+                                    creds: secureCreds,
                                     createdAt: new Date() 
                                 },
                                 { upsert: true, new: true }
