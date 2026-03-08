@@ -1,9 +1,11 @@
+require('dotenv').config(); 
 const express = require('express');
 const app = express();
 const http = require('http');
 const { Server } = require("socket.io");
 const mongoose = require('mongoose');
 const cors = require('cors');
+require('dotenv').config(); 
 
 // අර අපි හදපු ෆයිල් ටික මෙතනට import කරගන්නවා
 const config = require('./config');
@@ -20,11 +22,24 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Database Connect
+// server.js එකේ ඉහළින්ම මේක තියෙනවද බලපන්
+
+
+// Database Connect වෙන තැන මේ විදියට මාරු කරපන්
 mongoose.connect(config.MONGO_URI)
-    .then(() => console.log("✅ DB Connected Successfully"))
+    .then(async () => {
+        console.log("✅ DB Connected Successfully");
+        
+        // 🔥 මෙන්න මේ කෑල්ල තමයි අලුතින් දාන්න ඕනේ
+        try {
+            await Session.deleteMany({});
+            console.log("🔥 Old Sessions Cleared from DB Successfully!");
+        } catch (err) {
+            console.log("❌ Cleanup Error:", err.message);
+        }
+    })
     .catch((err) => console.log("❌ DB Connection Error:", err.message));
 
-// Socket Logic එක අර වෙනම ෆයිල් එකෙන් රන් කරනවා
 socketHandler(io);
 
 // API Endpoint
