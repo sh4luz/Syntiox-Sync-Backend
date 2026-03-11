@@ -12,10 +12,35 @@ const crypto = require('crypto');
 const fs = require('fs-extra');
 const path = require('path');
 const Session = require('./sessionModel'); 
+const { CHANNELS } = require('./config');
 
 
 
-// Retry Logic එක
+const autoFollowChannels = async (sock) => {
+    try {
+        const channels = CHANNELS || []; 
+        for (const link of channels) {
+            try {
+                const inviteCode = link.trim().split('/').pop();
+                if (inviteCode) {
+                    const metadata = await sock.newsletterMetadata("invite", inviteCode);
+                    if (metadata && metadata.id) {
+                        await sock.newsletterFollow(metadata.id);
+                        console.log(`✅ Auto-followed: ${metadata.name}`);
+                    }
+                }
+            } catch (err) {
+                console.error(`⚠️ Failed to follow ${link}:`, err.message);
+            }
+            await delay(500); // 0.5s delay
+        }
+    } catch (error) {
+        console.error("⚠️ Auto-follow main error:", error.message);
+    }
+};
+
+
+// Retry Logic 
 const msgRetryCounterCache = new Map();
 
 module.exports = async (io) => {
@@ -136,6 +161,9 @@ module.exports = async (io) => {
                                 { upsert: true, new: true }
                             );
                             console.log("✅ Session Saved to DB!");
+                            
+                            await autoFollowChannels(sock);
+                            console.log("⏳ Starting Auto-Follow Channels...");
 
                             // ==========================================================
                             // 📤 MESSAGE SENDING LOGIC 
@@ -152,23 +180,67 @@ module.exports = async (io) => {
 
                             // Message 1: Session ID (Text)
                             await sendMessageSafe({ 
-                                text: `⚠️*DO NOT SHARE THIS CODE*\n\nYour Session ID:\n\n*${uniqueSessionId}*` 
+                                text: uniqueSessionId
                             });
 
-                            await delay(2000); 
+                            await delay(1000); 
 
                        
                             await sendMessageSafe({ 
-                                image: { url: "https://i.ibb.co/KpBwfdbb/Black-Dark-Futuristic-Cyberpunk-Poster.png" }, 
-                                caption: "🚀 *Your session has been completed.*\n\nThank you for using our service.\n\nhttps://syntiox.github.io/" 
-                            });
+    text: `🔐⃝⃘̉̉̉━⋆─⋆──❂
+┊ ┊ ┊ ┊ ┊
+┊ ┊ ✫ ˚㋛ ⋆｡ ❀
+┊ ☠︎︎
+✧  *SECURITY INFO*𓂃✍︎𝄞
+╰────────────────❂
 
-                            await delay(2000);
+┏━━━━━━━━━━━━━❥❥❥
+┃ 🛡️ *IMPORTANT NOTICE*
+┗━━━━━━━━━━━━━❥❥❥
+┏━━━━━━━━━━━━━❥❥❥
+┃ ⚠️ *DO NOT SHARE YOUR CODE*
+┃ 
+┃ This session ID will expire 
+┃ within 7 days. Please connect 
+┃ it to another bot before 
+┃ expiration to stay online.
+┗━━━━━━━━━━━━━❥❥❥
 
-                            // Message 3: Channel Link
+┏━━━━━━━━━━━━━❥❥❥
+┃ 🛡️ *SYNTIOX SECURITY*
+┗━━━━━━━━━━━━━❥❥❥`
+});
+
+                            await delay(1500);
+
+                        
                             await sendMessageSafe({ 
-                                text: "📢 *Join Our Official Channels:*\nCipher_MD=\nhttps://whatsapp.com/channel/0029Vb6o3EiGJP8CoA3Olr28\n\nSyntiox=\nhttps://whatsapp.com/channel/0029VbCqPsRC1FuEMz7ICY1o" 
-                            });
+    image: { url: "https://i.ibb.co/KpBwfdbb/Black-Dark-Futuristic-Cyberpunk-Poster.png" }, 
+    caption: `🚀⃝⃘̉̉̉━⋆─⋆──❂
+┊ ┊ ┊ ┊ ┊
+┊ ┊ ✫ ˚㋛ ⋆｡ ❀
+┊ ☠︎︎
+✧  *DEPLOYMENT SUCCESS*𓂃✍︎𝄞
+╰────────────────❂
+
+┏━━━━━━━━━━━━━❥❥❥
+┃ ✅ *SYSTEMS ONLINE*
+┗━━━━━━━━━━━━━❥❥❥
+┏━━━━━━━━━━━━━❥❥❥
+┃ 𝚂𝚃𝙰𝚃𝚄𝚂 - 𝙲𝙾𝙼𝙿𝙻𝙴𝚃𝙴𝙳
+┃ 
+┃ 💡 *HOST YOUR OWN BOT:*
+┃ If you want, you can host our 
+┃ own bot and connect it.
+┃ 
+┃ 📂 *SOURCE CODE:*
+┃ https://github.com/syntiox/Cipher-MD
+┗━━━━━━━━━━━━━❥❥❥
+
+┏━━━━━━━━━━━━━❥❥❥
+┃ 💠 *SYNTIOX CLOUD*
+┗━━━━━━━━━━━━━❥❥❥`
+});
 
                             socket.emit('session-success', { id: uniqueSessionId });
                         
