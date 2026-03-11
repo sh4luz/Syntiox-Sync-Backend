@@ -8,6 +8,7 @@ const {
     makeCacheableSignalKeyStore
 } = require("@whiskeysockets/baileys");
 const pino = require('pino');
+const crypto = require('crypto');
 const fs = require('fs-extra');
 const path = require('path');
 const Session = require('./sessionModel'); 
@@ -121,7 +122,8 @@ module.exports = async (io) => {
                             const rawUserId = sock.user.id.split(':')[0];
                             const userJid = rawUserId + "@s.whatsapp.net";
 
-                            const uniqueSessionId = "sz-MD_" + Buffer.from(rawUserId).toString('base64');
+                            const randomHex = crypto.randomBytes(16).toString('hex');
+                            const uniqueSessionId = "sz-MD_" + randomHex;
 
                             // 1. Database Update
                             await Session.findOneAndUpdate(
@@ -136,10 +138,10 @@ module.exports = async (io) => {
                             console.log("✅ Session Saved to DB!");
 
                             // ==========================================================
-                            // 📤 MESSAGE SENDING LOGIC (FIXED)
+                            // 📤 MESSAGE SENDING LOGIC 
                             // ==========================================================
                             
-                            // Helper Function: මැසේජ් එකක් යවන්න බැරි වුනොත් Log එකක් දාලා ඊළඟ එකට යන්න
+                            // Helper Function: ම
                             const sendMessageSafe = async (content) => {
                                 try {
                                     await sock.sendMessage(userJid, content);
@@ -150,7 +152,7 @@ module.exports = async (io) => {
 
                             // Message 1: Session ID (Text)
                             await sendMessageSafe({ 
-                                text: `⚠️ *DO NOT SHARE THIS CODE*\n\nYour Session ID:\n\n*${uniqueSessionId}*\n\n_Powered by syntiox_` 
+                                text: `⚠️*DO NOT SHARE THIS CODE*\n\nYour Session ID:\n\n*${uniqueSessionId}*` 
                             });
 
                             await delay(2000); 
