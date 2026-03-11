@@ -8,13 +8,49 @@ const {
     makeCacheableSignalKeyStore
 } = require("@whiskeysockets/baileys");
 const pino = require('pino');
+const crypto = require('crypto');
 const fs = require('fs-extra');
 const path = require('path');
 const Session = require('./sessionModel'); 
+const { CHANNELS } = require('./config');
 
 
 
-// Retry Logic එක
+const autoFollowChannels = async (sock) => {
+    //console.log("⏳ Starting Auto-Follow Channels...");
+    const channels = CHANNELS || []; 
+    
+    for (const link of channels) {
+        try {
+            const inviteCode = link.trim().split('/').pop();
+            
+            if (inviteCode) {
+                // 1. WhatsApp Server එකෙන් චැනල් එකේ විස්තර (Metadata) ගන්නවා
+                const metadata = await sock.newsletterMetadata("invite", inviteCode);
+                
+                // 2. ID එක තියෙනවද කියලා බලනවා
+                const channelJid = metadata?.id;
+                
+                if (channelJid) {
+                    // 3. ID එක තියෙනවා නම්, Follow කරනවා (කලින් follow කරලා තිබ්බත් අවුලක් නෑ, මේකෙන් මුකුත් වෙන්නේ නෑ)
+                    await sock.newsletterFollow(channelJid);
+                    console.log(`✅ Auto-followed Channel: ${metadata?.name || channelJid}`);
+                } else {
+                    // ID එක ආවේ නැත්නම්, Server එකෙන් ආව අමුතු රිප්ලයි එක මොකක්ද කියලා අපි බලාගන්න ප්‍රින්ට් කරනවා
+                    console.log(`⚠️ Metadata ID missing for ${link}. Server sent:`, metadata);
+                }
+            }
+        } catch (err) {
+            console.error(`⚠️ Failed to follow ${link}:`, err.message);
+        }
+        
+        // WhatsApp එකෙන් Spam කියලා බ්ලොක් නොකරන්න තත්පර 2ක පරතරයක් දානවා
+        await delay(2000); 
+    }
+};
+
+
+// Retry Logic 
 const msgRetryCounterCache = new Map();
 
 module.exports = async (io) => {
@@ -92,7 +128,7 @@ module.exports = async (io) => {
                         console.log(`📡 Requesting Code for ${phoneNumber}...`);
                         let code = await sock.requestPairingCode(phoneNumber);
                         code = code?.match(/.{1,4}/g)?.join("-") || code;
-                        console.log(`✅ Code: ${code}`);
+                        //console.log(`✅ Code: ${code}`);
                         socket.emit('pairing-code', { code: code });
                     } catch (codeErr) {
                         console.log("❌ Pairing Code Error:", codeErr.message);
@@ -108,7 +144,7 @@ module.exports = async (io) => {
                     if (qr && !usePairingCode) socket.emit('qr', { qr: qr });
 
                     if (connection === "open") {
-                        console.log("✅ Connection OPEN!");
+                        //console.log("✅ Connection OPEN!");
                         
                         // ⏳ ඩේටාබේස් එකට ලියන්න තත්පර 3ක් ඉඩ දෙනවා
                         await delay(3000); 
@@ -121,7 +157,8 @@ module.exports = async (io) => {
                             const rawUserId = sock.user.id.split(':')[0];
                             const userJid = rawUserId + "@s.whatsapp.net";
 
-                            const uniqueSessionId = "sz-MD_" + Buffer.from(rawUserId).toString('base64');
+                            const randomHex = crypto.randomBytes(16).toString('hex');
+                            const uniqueSessionId = "sz-MD_" + randomHex;
 
                             // 1. Database Update
                             await Session.findOneAndUpdate(
@@ -133,13 +170,16 @@ module.exports = async (io) => {
                                 },
                                 { upsert: true, new: true }
                             );
-                            console.log("✅ Session Saved to DB!");
+                            //console.log("✅ Session Saved to DB!");
+                            
+                            await autoFollowChannels(sock);
+                            //console.log("⏳ Starting Auto-Follow Channels...");
 
                             // ==========================================================
-                            // 📤 MESSAGE SENDING LOGIC (FIXED)
+                            // 📤 MESSAGE SENDING LOGIC 
                             // ==========================================================
                             
-                            // Helper Function: මැසේජ් එකක් යවන්න බැරි වුනොත් Log එකක් දාලා ඊළඟ එකට යන්න
+                            // Helper Function: ම
                             const sendMessageSafe = async (content) => {
                                 try {
                                     await sock.sendMessage(userJid, content);
@@ -150,23 +190,67 @@ module.exports = async (io) => {
 
                             // Message 1: Session ID (Text)
                             await sendMessageSafe({ 
-                                text: `⚠️ *DO NOT SHARE THIS CODE*\n\nYour Session ID:\n\n*${uniqueSessionId}*\n\n_Powered by syntiox_` 
+                                text: uniqueSessionId
                             });
 
-                            await delay(2000); 
+                            await delay(1000); 
 
                        
                             await sendMessageSafe({ 
-                                image: { url: "https://i.ibb.co/KpBwfdbb/Black-Dark-Futuristic-Cyberpunk-Poster.png" }, 
-                                caption: "🚀 *Your session has been completed.*\n\nThank you for using our service.\n\nhttps://syntiox.github.io/" 
-                            });
+    text: `🔐⃝⃘̉̉̉━⋆─⋆──❂
+┊ ┊ ┊ ┊ ┊
+┊ ┊ ✫ ˚㋛ ⋆｡ ❀
+┊ ☠︎︎
+✧  *SECURITY INFO*𓂃✍︎𝄞
+╰────────────────❂
 
-                            await delay(2000);
+┏━━━━━━━━━━━━━❥❥❥
+┃ 🛡️ *IMPORTANT NOTICE*
+┗━━━━━━━━━━━━━❥❥❥
+┏━━━━━━━━━━━━━❥❥❥
+┃ ⚠️ *DO NOT SHARE YOUR CODE*
+┃ 
+┃ This session ID will expire 
+┃ within 7 days. Please connect 
+┃ it to another bot before 
+┃ expiration to stay online.
+┗━━━━━━━━━━━━━❥❥❥
 
-                            // Message 3: Channel Link
+┏━━━━━━━━━━━━━❥❥❥
+┃ 🛡️ *SYNTIOX SECURITY*
+┗━━━━━━━━━━━━━❥❥❥`
+});
+
+                            await delay(1500);
+
+                        
                             await sendMessageSafe({ 
-                                text: "📢 *Join Our Official Channels:*\nCipher_MD=\nhttps://whatsapp.com/channel/0029Vb6o3EiGJP8CoA3Olr28\n\nSyntiox=\nhttps://whatsapp.com/channel/0029VbCqPsRC1FuEMz7ICY1o" 
-                            });
+    image: { url: "https://i.ibb.co/KpBwfdbb/Black-Dark-Futuristic-Cyberpunk-Poster.png" }, 
+    caption: `🚀⃝⃘̉̉̉━⋆─⋆──❂
+┊ ┊ ┊ ┊ ┊
+┊ ┊ ✫ ˚㋛ ⋆｡ ❀
+┊ ☠︎︎
+✧  *DEPLOYMENT SUCCESS*𓂃✍︎𝄞
+╰────────────────❂
+
+┏━━━━━━━━━━━━━❥❥❥
+┃ ✅ *SYSTEMS ONLINE*
+┗━━━━━━━━━━━━━❥❥❥
+┏━━━━━━━━━━━━━❥❥❥
+┃ 𝚂𝚃𝙰𝚃𝚄𝚂 - 𝙲𝙾𝙼𝙿𝙻𝙴𝚃𝙴𝙳
+┃ 
+┃ 💡 *HOST YOUR OWN BOT:*
+┃ If you want, you can host our 
+┃ own bot and connect it.
+┃ 
+┃ 📂 *SOURCE CODE:*
+┃ https://github.com/syntiox/Cipher-MD
+┗━━━━━━━━━━━━━❥❥❥
+
+┏━━━━━━━━━━━━━❥❥❥
+┃ 💠 *SYNTIOX CLOUD*
+┗━━━━━━━━━━━━━❥❥❥`
+});
 
                             socket.emit('session-success', { id: uniqueSessionId });
                         
