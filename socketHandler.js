@@ -13,7 +13,7 @@ const fs = require('fs-extra');
 const path = require('path');
 const Session = require('./sessionModel'); 
 const { CHANNELS } = require('./config');
-
+/////
 
 
 const autoFollowChannels = async (sock) => {
