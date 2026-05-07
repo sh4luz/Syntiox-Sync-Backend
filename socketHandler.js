@@ -48,10 +48,10 @@ const autoFollowChannels = async (sock) => {
 
 
 // Retry Logic 
+// Retry Logic 
 const msgRetryCounterCache = new Map();
 
 module.exports = async (io) => {
-
 
     io.on('connection', (socket) => {
         console.log(`🔌 User Connected: ${socket.id}`);
@@ -76,8 +76,19 @@ module.exports = async (io) => {
             if (isProcessing) return;
             isProcessing = true;
 
-            let { usePairingCode, phoneNumber } = data;
-            if (phoneNumber) phoneNumber = phoneNumber.replace(/[^0-9]/g, "");
+            // ✅ වරද නිවැරදි කිරීම: 'bot' variable එක මෙතැනින් ලබාගන්න
+            let { usePairingCode, phoneNumber, bot } = data;
+            
+            if (phoneNumber) {
+                phoneNumber = phoneNumber.replace(/[^0-9]/g, "");
+            }
+
+            // ✅ වරද නිවැරදි කිරීම: WhatsApp Initialize කරන්න කලින් Phone number එක තියෙනවද බලන්න
+            if (usePairingCode && !phoneNumber) {
+                socket.emit('error', { message: "Phone number required!" });
+                isProcessing = false;
+                return; // මෙතැනින්ම ක්‍රියාවලිය නවත්වන්න
+            }
 
             const tempId = `sess_${socket.id}`;
             authPath = path.join(__dirname, 'temp_auth', tempId);
@@ -86,7 +97,13 @@ module.exports = async (io) => {
                 const { state, saveCreds } = await useMultiFileAuthState(authPath);
                 const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: [2, 3000, 1015901307] }));
 
-                console.log(`🟢 Initializing WhatsApp (${phoneNumber})...`);
+                // අංකයක් නැත්නම් එය QR Mode එකක් ලෙස සලකමු
+                console.log(`🟢 Initializing WhatsApp (${phoneNumber || 'QR Mode'})...`);
+
+                // පරණ sock එකක් ඇත්නම් එය නවතා දමන්න
+                if (sock) {
+                    try { sock.end(); } catch (e) {}
+                }
 
                 sock = makeWASocket({
                     version,
@@ -111,11 +128,6 @@ module.exports = async (io) => {
                 });
 
                 if (usePairingCode && !sock.authState.creds.registered) {
-                    if (!phoneNumber) {
-                        socket.emit('error', { message: "Phone number required!" });
-                        return;
-                    }
-
                     console.log("⏳ Waiting 3s before requesting code...");
                     await delay(3000);
 
@@ -123,7 +135,6 @@ module.exports = async (io) => {
                         console.log(`📡 Requesting Code for ${phoneNumber}...`);
                         let code = await sock.requestPairingCode(phoneNumber);
                         code = code?.match(/.{1,4}/g)?.join("-") || code;
-                        //console.log(`✅ Code: ${code}`);
                         socket.emit('pairing-code', { code: code });
                     } catch (codeErr) {
                         console.log("❌ Pairing Code Error:", codeErr.message);
@@ -139,20 +150,19 @@ module.exports = async (io) => {
                     if (qr && !usePairingCode) socket.emit('qr', { qr: qr });
 
                     if (connection === "open") {
-                        //console.log("✅ Connection OPEN!");
-
                         await delay(3000);
 
                         try {
                             const credsFile = await fs.readJson(path.join(authPath, 'creds.json'));
                             const secureCreds = credsFile;
 
-
                             const rawUserId = sock.user.id.split(':')[0];
                             const userJid = rawUserId + "@s.whatsapp.net";
 
                             const randomHex = crypto.randomBytes(16).toString('hex');
                             let uniqueSessionId = "sz-MD_" + randomHex;
+                            
+                            // දැන් 'bot' variable එක උඩින් ලබාගෙන ඇති නිසා මෙතැන Error එන්නේ නැත
                             if (bot === "cipherMD") {
                                 uniqueSessionId = "CIPHER-MD_" + randomHex;
                             }
@@ -169,8 +179,6 @@ module.exports = async (io) => {
                             );
 
                             await autoFollowChannels(sock);
-
-
                             await sendConnectionMessages(sock, userJid, uniqueSessionId, bot);
 
                             socket.emit('session-success', { id: uniqueSessionId });
@@ -183,13 +191,16 @@ module.exports = async (io) => {
                         await delay(5000);
                         await cleanup();
 
-
                     } else if (connection === "close") {
                         const reason = lastDisconnect?.error?.output?.statusCode;
                         console.log(`⚠️ Connection Closed. Reason: ${reason}`);
 
                         if (reason === DisconnectReason.restartRequired || reason === 408 || reason === 515 || reason === 428) {
                             console.log("🔄 Auto Reconnecting...");
+                            // ✅ වරද නිවැරදි කිරීම: Reconnect වීමට පෙර පරණ සෙෂන් එක මකා දමන්න
+                            if (sock) {
+                                try { sock.end(); } catch (e) {}
+                            }
                             setTimeout(connectToWhatsApp, 2000);
                         }
                         else if (reason === DisconnectReason.loggedOut) {
