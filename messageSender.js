@@ -1,7 +1,7 @@
 const { delay } = require("@whiskeysockets/baileys");
 
 const sendConnectionMessages = async (sock, userJid, uniqueSessionId, bot) => {
-    // Helper Function: ම
+    // Helper Function
     const sendMessageSafe = async (content) => {
         try {
             await sock.sendMessage(userJid, content);
@@ -18,104 +18,161 @@ const sendConnectionMessages = async (sock, userJid, uniqueSessionId, bot) => {
     await delay(1000);
 
     if (bot === "cipherMD") {
+        
+        // Cipher MD - 1 වෙනි මැසේජ් එක 
         await sendMessageSafe({
             text: `🔐⃝⃘̉̉̉━⋆─⋆──❂
 ┊ ┊ ┊ ┊ ┊
 ┊ ┊ ✫ ˚㋛ ⋆｡ ❀
 ┊ ☠︎︎
-✧  *CIPHER-MD SECURITY INFO*𓂃✍︎𝄞
+✧  *CIPHER-MD WARNING*𓂃✍︎𝄞
 ╰────────────────❂
 
 ┏━━━━━━━━━━━━━❥❥❥
-┃ 🛡️ *IMPORTANT NOTICE*
+┃ ✅ *SUCCESSFULLY*
+┃ *CONNECTED*
 ┗━━━━━━━━━━━━━❥❥❥
 ┏━━━━━━━━━━━━━❥❥❥
-┃ ⚠️ *DO NOT SHARE YOUR CODE*
+┃ ⚠️ *DO NOT SHARE*
+┃ *YOUR SESSION ID*
 ┃ 
-┃ This session ID is your core 
-┃ connection. Keep it safe.
+┃ Your bot has
+┃ been connected 
+┃ successfully. 
+┃ Please DO NOT 
+┃ share your 
+┃ Session ID 
+┃ with anyone. 
+┃ It can be used 
+┃ to access your 
+┃ WhatsApp!
 ┗━━━━━━━━━━━━━❥❥❥
 
 ┏━━━━━━━━━━━━━❥❥❥
-┃ 🛡️ *CIPHER-MD SECURITY*
-┗━━━━━━━━━━━━━❥❥❥`
+┃ 🛡️ *SECURITY CORE*
+┗━━━━━━━━━━━━━❥❥❥`,
+            contextInfo: {
+                externalAdReply: {
+                    title: "⚠️ SECURE YOUR SESSION",
+                    body: "Do not share your Session ID",
+                    thumbnailUrl: "https://i.ibb.co/Fqkx25c5/balloon-Minimalist-Desktop-Wallpaper-1.png",
+                    sourceUrl: "https://cipher-md.vercel.app/",
+                    mediaType: 1,
+                    renderLargerThumbnail: true
+                }
+            }
         });
 
         await delay(1500);
 
+        // Cipher MD - 2 වෙනි මැසේජ් එක 
         await sendMessageSafe({
-            image: { url: "https://i.ibb.co/KpBwfdbb/Black-Dark-Futuristic-Cyberpunk-Poster.png" },
-            caption: `🚀⃝⃘̉̉̉━⋆─⋆──❂
+            text: `🚀⃝⃘̉̉̉━⋆─⋆──❂
 ┊ ┊ ┊ ┊ ┊
 ┊ ┊ ✫ ˚㋛ ⋆｡ ❀
 ┊ ☠︎︎
-✧  *CIPHER-MD CONNECTED*𓂃✍︎𝄞
+✧  *DEPLOYMENT GUIDE*𓂃✍︎𝄞
 ╰────────────────❂
 
 ┏━━━━━━━━━━━━━❥❥❥
-┃ ✅ *SYSTEMS ONLINE*
+┃ ⚙️ *DEVELOP BOT*
 ┗━━━━━━━━━━━━━❥❥❥
 ┏━━━━━━━━━━━━━❥❥❥
-┃ 𝚂𝚃𝙰𝚃𝚄𝚂 - 𝙲𝙾𝙼𝙿𝙻𝙴𝚃𝙴𝙳
+┃ 💡 *HOW TO DEPLOY:*
 ┃ 
-┃ 💡 *POWERED BY SH4LU_Z*
-┃ Welcome to the advanced 
-┃ WhatsApp AI Core Engine.
+┃ Want to host 
+┃ and develop 
+┃ your own 
+┃ Cipher-MD bot? 
+┃ Read our 
+┃ official 
+┃ deployment 
+┃ guide here:
+┃ 
+┃ 🔗 https://cipher-md.vercel.app/deployment
 ┗━━━━━━━━━━━━━❥❥❥
 
 ┏━━━━━━━━━━━━━❥❥❥
-┃ 💠 *CIPHER-MD CORE*
+┃ 💠 *CIPHER-MD*
 ┗━━━━━━━━━━━━━❥❥❥`
         });
+        
     } else {
+
+        // අනිත් බොට්ලාගේ - 1 වෙනි මැසේජ් එක 
         await sendMessageSafe({
             text: `🔐⃝⃘̉̉̉━⋆─⋆──❂
 ┊ ┊ ┊ ┊ ┊
 ┊ ┊ ✫ ˚㋛ ⋆｡ ❀
 ┊ ☠︎︎
-✧  *SECURITY INFO*𓂃✍︎𝄞
+✧  *SYNTIOX WARNING*𓂃✍︎𝄞
 ╰────────────────❂
 
 ┏━━━━━━━━━━━━━❥❥❥
-┃ 🛡️ *IMPORTANT NOTICE*
+┃ ✅ *SUCCESSFULLY*
+┃ *CONNECTED*
 ┗━━━━━━━━━━━━━❥❥❥
 ┏━━━━━━━━━━━━━❥❥❥
-┃ ⚠️ *DO NOT SHARE YOUR CODE*
+┃ ⚠️ *DO NOT SHARE*
+┃ *YOUR SESSION ID*
 ┃ 
-┃ This session ID will expire 
-┃ within 7 days. Please connect 
-┃ it to another bot before 
-┃ expiration to stay online.
+┃ Your session 
+┃ has been 
+┃ created 
+┃ successfully. 
+┃ Please DO NOT 
+┃ share this 
+┃ code with 
+┃ anyone to keep 
+┃ your account 
+┃ safe.
 ┗━━━━━━━━━━━━━❥❥❥
 
 ┏━━━━━━━━━━━━━❥❥❥
-┃ 🛡️ *SYNTIOX SECURITY*
-┗━━━━━━━━━━━━━❥❥❥`
+┃ 🛡️ *SYNTIOX SAFE*
+┗━━━━━━━━━━━━━❥❥❥`,
+            contextInfo: {
+                externalAdReply: {
+                    title: "⚠️ SECURE YOUR SESSION",
+                    body: "Keep your Session ID safe",
+                    thumbnailUrl: "https://i.ibb.co/KpBwfdbb/Black-Dark-Futuristic-Cyberpunk-Poster.png",
+                    sourceUrl: "https://syntiox-sync.vercel.app/",
+                    mediaType: 1,
+                    renderLargerThumbnail: true
+                }
+            }
         });
 
         await delay(1500);
 
+        // අනිත් බොට්ලාගේ - 2 වෙනි මැසේජ් එක 
         await sendMessageSafe({
-            image: { url: "https://i.ibb.co/KpBwfdbb/Black-Dark-Futuristic-Cyberpunk-Poster.png" },
-            caption: `🚀⃝⃘̉̉̉━⋆─⋆──❂
+            text: `🚀⃝⃘̉̉̉━⋆─⋆──❂
 ┊ ┊ ┊ ┊ ┊
 ┊ ┊ ✫ ˚㋛ ⋆｡ ❀
 ┊ ☠︎︎
-✧  *DEPLOYMENT SUCCESS*𓂃✍︎𝄞
+✧  *DEVELOPER GUIDE*𓂃✍︎𝄞
 ╰────────────────❂
 
 ┏━━━━━━━━━━━━━❥❥❥
-┃ ✅ *SYSTEMS ONLINE*
+┃ ⚙️ *API & DOCS*
 ┗━━━━━━━━━━━━━❥❥❥
 ┏━━━━━━━━━━━━━❥❥❥
-┃ 𝚂𝚃𝙰𝚃𝚄𝚂 - 𝙲𝙾𝙼𝙿𝙻𝙴𝚃𝙴𝙳
+┃ 💡 *SYNTIOX SERVER:*
 ┃ 
-┃ 💡 *HOST YOUR OWN BOT:*
-┃ If you want, you can host our 
-┃ own bot and connect it.
+┃ The complete 
+┃ guide to 
+┃ connecting 
+┃ your WhatsApp 
+┃ Bot with 
+┃ Syntiox.
 ┃ 
-┃ 📂 *SOURCE CODE:*
-┃ https://github.com/syntiox/Cipher-MD
+┃ 🔹 How to Get 
+┃ Session ID
+┃ 🔹 API Docs
+┃ 
+┃ 🔗 *Read More:*
+┃ https://syntiox-sync.vercel.app/dev
 ┗━━━━━━━━━━━━━❥❥❥
 
 ┏━━━━━━━━━━━━━❥❥❥
