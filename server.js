@@ -11,31 +11,34 @@ const Session = require('./sessionModel');
 const socketHandler = require('./socketHandler');
 
 
-const ALLOWED_URL = "https://syntiox-sync.vercel.app";
+const ALLOWED_URLS = [
+  "https://syntiox-sync.vercel.app",
+  "https://cipher-md-v3.vercel.app"
+];
 
 const server = http.createServer(app);
 
 const io = new Server(server, {
     cors: {
-        origin: ALLOWED_URL,
+        origin: ALLOWED_URLS,
         methods: ["GET", "POST"]
     }
 });
 
 
 app.use(cors({
-    origin: ALLOWED_URL
+    origin: ALLOWED_URLS
 }));
 
 app.use((req, res, next) => {
     const origin = req.headers.origin || req.headers.referer;
-    if (origin && origin.startsWith(ALLOWED_URL)) {
+    const isAllowed = ALLOWED_URLS.some(url => origin && origin.startsWith(url));
+
+    if (origin && isAllowed) {
         next();
     } else if (!origin && req.path === '/') {
-
         next();
     } else {
-
         return res.status(403).send('Access Denied: Unauthorized Origin');
     }
 });
