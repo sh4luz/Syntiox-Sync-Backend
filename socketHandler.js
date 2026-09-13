@@ -113,7 +113,7 @@ module.exports = async (io) => {
                     },
                     logger: pino({ level: 'silent' }),
                     printQRInTerminal: false,
-                    browser: ["Ubuntu", "Chrome", "20.0.04"],
+                    browser: ["Mac OS", "Safari", "26.6"],
                     markOnlineOnConnect: false,
                     generateHighQualityLinkPreview: true,
                     syncFullHistory: false,
