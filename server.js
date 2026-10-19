@@ -14,7 +14,8 @@ const socketHandler = require('./socketHandler');
 const ALLOWED_URLS = [
   "https://syntiox-sync.vercel.app",
   "https://cipher-md.vercel.app",
-  "https://cipher-md.syntiox.top"
+  "https://cipher-md.syntiox.top",
+  "md.s4z.top"
 ];
 
 const server = http.createServer(app);
