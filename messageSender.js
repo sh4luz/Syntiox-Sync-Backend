@@ -18,88 +18,53 @@ const sendConnectionMessages = async (sock, userJid, uniqueSessionId, bot) => {
     await delay(1000);
 
     if (bot === "cipherMD") {
-        
-        // Cipher MD - 1 වෙනි මැසේජ් එක 
-        await sendMessageSafe({
-            text: `🔐⃝⃘̉̉̉━⋆─⋆──❂
-┊ ┊ ┊ ┊ ┊
-┊ ┊ ✫ ˚㋛ ⋆｡ ❀
-┊ ☠︎︎
-✧  *CIPHER-MD WARNING*𓂃✍︎𝄞
-╰────────────────❂
 
-┏━━━━━━━━━━━━━❥❥❥
-┃ ✅ *SUCCESSFULLY*
-┃ *CONNECTED*
-┗━━━━━━━━━━━━━❥❥❥
-┏━━━━━━━━━━━━━❥❥❥
-┃ ⚠️ *DO NOT SHARE*
-┃ *YOUR SESSION ID*
-┃ 
-┃ Your bot has
-┃ been connected 
-┃ successfully. 
-┃ Please DO NOT 
-┃ share your 
-┃ Session ID 
-┃ with anyone. 
-┃ It can be used 
-┃ to access your 
-┃ WhatsApp!
-┗━━━━━━━━━━━━━❥❥❥
+    await sendMessageSafe({
+        text: `╭┈┈༺ ✿ ༻┈┈╮
+✿ *CIPHER-MD*
+╰┈┈༺ ✿ ༻┈┈╯
 
-┏━━━━━━━━━━━━━❥❥❥
-┃ 🛡️ *SECURITY CORE*
-┗━━━━━━━━━━━━━❥❥❥`,
-            contextInfo: {
-                externalAdReply: {
-                    title: "⚠️ SECURE YOUR SESSION",
-                    body: "Do not share your Session ID",
-                    thumbnailUrl: "https://i.ibb.co/Fqkx25c5/balloon-Minimalist-Desktop-Wallpaper-1.png",
-                    sourceUrl: "https://cipher-md.vercel.app/",
-                    mediaType: 1,
-                    renderLargerThumbnail: true
-                }
+꒰ა ┈┈ 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 ┈┈ ໒꒱
+┊ ✅ Your bot has been
+┊ successfully connected!
+┊
+┊ You can now start using
+┊ your CIPHER-MD bot.
+
+꒰ა ┈┈ 𝗦𝗘𝗖𝗨𝗥𝗜𝗧𝗬 𝗔𝗟𝗘𝗥𝗧 ┈┈ ໒꒱
+┊ ⚠️ *KEEP YOUR SESSION ID PRIVATE*
+┊
+┊ Never share your Session ID
+┊ with anyone.
+┊ Anyone who gets access to it
+┊ may gain access to your
+┊ WhatsApp account.
+┊
+┊ 🛡️ Protect your connection!
+
+꒰ა ┈┈ 𝗗𝗘𝗣𝗟𝗢𝗬𝗠𝗘𝗡𝗧 ┈┈ ໒꒱
+┊ ⚙️ Want to host and develop
+┊ your own CIPHER-MD bot?
+┊
+┊ 📖 Official Deployment Guide
+┊ https://md.s4z.top/deployment
+
+꒰ა ┈┈ ✿ ┈┈ ໒꒱
+✧ *CIPHER-MD* · Secure Connection`,
+        contextInfo: {
+            externalAdReply: {
+                title: "🔐 CIPHER-MD • SESSION CONNECTED",
+                body: "Keep your WhatsApp Session ID private",
+                thumbnailUrl: "https://i.ibb.co/Fqkx25c5/balloon-Minimalist-Desktop-Wallpaper-1.png",
+                sourceUrl: "https://md.s4z.top/",
+                mediaType: 1,
+                renderLargerThumbnail: true
             }
-        });
+        }
+    });
 
-        await delay(1500);
-
-        // Cipher MD - 2 වෙනි මැසේජ් එක 
-        await sendMessageSafe({
-            text: `🚀⃝⃘̉̉̉━⋆─⋆──❂
-┊ ┊ ┊ ┊ ┊
-┊ ┊ ✫ ˚㋛ ⋆｡ ❀
-┊ ☠︎︎
-✧  *DEPLOYMENT GUIDE*𓂃✍︎𝄞
-╰────────────────❂
-
-┏━━━━━━━━━━━━━❥❥❥
-┃ ⚙️ *DEVELOP BOT*
-┗━━━━━━━━━━━━━❥❥❥
-┏━━━━━━━━━━━━━❥❥❥
-┃ 💡 *HOW TO DEPLOY:*
-┃ 
-┃ Want to host 
-┃ and develop 
-┃ your own 
-┃ Cipher-MD bot? 
-┃ Read our 
-┃ official 
-┃ deployment 
-┃ guide here:
-┃ 
-┃ 🔗 https://cipher-md.vercel.app/deployment
-┗━━━━━━━━━━━━━❥❥❥
-
-┏━━━━━━━━━━━━━❥❥❥
-┃ 💠 *CIPHER-MD*
-┗━━━━━━━━━━━━━❥❥❥`
-        });
-        
     } else {
 
-        // අනිත් බොට්ලාගේ - 1 වෙනි මැසේජ් එක 
         await sendMessageSafe({
             text: `🔐⃝⃘̉̉̉━⋆─⋆──❂
 ┊ ┊ ┊ ┊ ┊
