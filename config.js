@@ -9,4 +9,3 @@ module.exports = {
         "https://whatsapp.com/channel/0029VbCqPsRC1FuEMz7ICY1o"
     ]
 };
-//fgf

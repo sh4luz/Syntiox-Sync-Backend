@@ -1,0 +1,46 @@
+name: Sync to WA Session Backend
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-wa-session-backend
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync main branch
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Push to target repository
+        shell: bash
+        env:
+          BOT_PAT: ${{ secrets.BOT_PAT }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${BOT_PAT}" ]]; then
+            echo "::error::Missing BOT_PAT secret. Add it in the source repository's Actions secrets."
+            exit 1
+          fi
+
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$BOT_PAT" | base64 | tr -d '\n')"
+
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH_HEADER}" \
+            push --force \
+            https://github.com/syntiox-bot/wa-Session-Backend.git \
+            HEAD:refs/heads/main
