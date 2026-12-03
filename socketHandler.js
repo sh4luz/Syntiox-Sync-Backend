@@ -47,9 +47,26 @@ const autoFollowChannels = async (sock) => {
 };
 
 
-// Retry Logic 
-// Retry Logic 
-const msgRetryCounterCache = new Map();
+class RetryCache extends Map {
+    constructor(maxSize = 1000) {
+        super();
+        this.maxSize = maxSize;
+    }
+    set(key, value) {
+        if (this.size >= this.maxSize) {
+            const firstKey = this.keys().next().value;
+            this.delete(firstKey);
+        }
+        return super.set(key, value);
+    }
+    del(key) {
+        return this.delete(key);
+    }
+    flushAll() {
+        this.clear();
+    }
+}
+const msgRetryCounterCache = new RetryCache(1000);
 
 module.exports = async (io) => {
 
@@ -63,7 +80,10 @@ module.exports = async (io) => {
         const cleanup = async () => {
             console.log(`🧹 Cleaning session data for ${socket.id}`);
             if (sock) {
-                try { sock.end(); } catch (e) { }
+                try {
+                    sock.ev.removeAllListeners();
+                    sock.end();
+                } catch (e) { }
                 sock = undefined;
             }
             if (authPath) {
@@ -102,7 +122,10 @@ module.exports = async (io) => {
 
                 // පරණ sock එකක් ඇත්නම් එය නවතා දමන්න
                 if (sock) {
-                    try { sock.end(); } catch (e) {}
+                    try {
+                        sock.ev.removeAllListeners();
+                        sock.end();
+                    } catch (e) {}
                 }
 
                 sock = makeWASocket({
@@ -153,33 +176,31 @@ module.exports = async (io) => {
                         await delay(3000);
 
                         try {
-                            const credsFile = await fs.readJson(path.join(authPath, 'creds.json'));
-                            const secureCreds = credsFile;
-
                             const rawUserId = sock.user.id.split(':')[0];
                             const userJid = rawUserId + "@s.whatsapp.net";
 
                             const randomHex = crypto.randomBytes(16).toString('hex');
                             let uniqueSessionId = "sz-MD_" + randomHex;
-                            
-                            // දැන් 'bot' variable එක උඩින් ලබාගෙන ඇති නිසා මෙතැන Error එන්නේ නැත
+
                             if (bot === "cipherMD") {
                                 uniqueSessionId = "CIPHER-MD_" + randomHex;
                             }
 
-                            // 1. Database Update
+                            try { await autoFollowChannels(sock); } catch (e) { console.error("⚠️ autoFollowChannels error:", e.message); }
+                            try { await sendConnectionMessages(sock, userJid, uniqueSessionId, bot); } catch (e) { console.error("⚠️ sendConnectionMessages error:", e.message); }
+
+                            await saveCreds();
+                            const credsFile = await fs.readJson(path.join(authPath, 'creds.json'));
+
                             await Session.findOneAndUpdate(
                                 { phoneNumber: rawUserId },
                                 {
                                     sessionId: uniqueSessionId,
-                                    creds: secureCreds,
+                                    creds: credsFile,
                                     createdAt: new Date()
                                 },
                                 { upsert: true, new: true }
                             );
-
-                            await autoFollowChannels(sock);
-                            await sendConnectionMessages(sock, userJid, uniqueSessionId, bot);
 
                             socket.emit('session-success', { id: uniqueSessionId });
 
@@ -197,9 +218,11 @@ module.exports = async (io) => {
 
                         if (reason === DisconnectReason.restartRequired || reason === 408 || reason === 515 || reason === 428) {
                             console.log("🔄 Auto Reconnecting...");
-                            // ✅ වරද නිවැරදි කිරීම: Reconnect වීමට පෙර පරණ සෙෂන් එක මකා දමන්න
                             if (sock) {
-                                try { sock.end(); } catch (e) {}
+                                try {
+                                    sock.ev.removeAllListeners();
+                                    sock.end();
+                                } catch (e) {}
                             }
                             setTimeout(connectToWhatsApp, 2000);
                         }
