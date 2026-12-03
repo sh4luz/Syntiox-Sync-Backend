@@ -24,7 +24,6 @@ function spawnNewServer() {
         stdio: 'inherit'
     });
 
-    // Crash වුණොත් Auto-restart වෙන්න
     serverProcess.on('exit', (code) => {
         if (code !== null && code !== 0) {
             console.log(`⚠️ Server crashed (Code: ${code}). Auto-restarting in 3 seconds...`);

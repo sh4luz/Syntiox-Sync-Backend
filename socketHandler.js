@@ -96,18 +96,16 @@ module.exports = async (io) => {
             if (isProcessing) return;
             isProcessing = true;
 
-            // ✅ වරද නිවැරදි කිරීම: 'bot' variable එක මෙතැනින් ලබාගන්න
             let { usePairingCode, phoneNumber, bot } = data;
             
             if (phoneNumber) {
                 phoneNumber = phoneNumber.replace(/[^0-9]/g, "");
             }
 
-            // ✅ වරද නිවැරදි කිරීම: WhatsApp Initialize කරන්න කලින් Phone number එක තියෙනවද බලන්න
             if (usePairingCode && !phoneNumber) {
                 socket.emit('error', { message: "Phone number required!" });
                 isProcessing = false;
-                return; // මෙතැනින්ම ක්‍රියාවලිය නවත්වන්න
+                return;
             }
 
             const tempId = `sess_${socket.id}`;
@@ -117,10 +115,8 @@ module.exports = async (io) => {
                 const { state, saveCreds } = await useMultiFileAuthState(authPath);
                 const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: [2, 3000, 1015901307] }));
 
-                // අංකයක් නැත්නම් එය QR Mode එකක් ලෙස සලකමු
                 console.log(`🟢 Initializing WhatsApp (${phoneNumber || 'QR Mode'})...`);
 
-                // පරණ sock එකක් ඇත්නම් එය නවතා දමන්න
                 if (sock) {
                     try {
                         sock.ev.removeAllListeners();

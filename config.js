@@ -1,6 +1,6 @@
 
 module.exports = {
-    MONGO_URI: "mongodb+srv://USER:PASS@HOST/",
+    MONGO_URI: process.env.MONGO_URI || "",
     PORT: process.env.PORT || 8000,
 
 

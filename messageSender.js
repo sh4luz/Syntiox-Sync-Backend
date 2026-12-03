@@ -110,7 +110,6 @@ const sendConnectionMessages = async (sock, userJid, uniqueSessionId, bot) => {
 
         await delay(1500);
 
-        // අනිත් බොට්ලාගේ - 2 වෙනි මැසේජ් එක 
         await sendMessageSafe({
             text: `🚀⃝⃘̉̉̉━⋆─⋆──❂
 ┊ ┊ ┊ ┊ ┊
